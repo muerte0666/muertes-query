@@ -1,0 +1,45 @@
+{
+  "id": "muertes-query",
+  "title": "Muerte's Query",
+  "description": "Muerte's Query: V14-ready PF2e/SF2e chat query and question cards with single-choice, multiple-choice, reveal, lock, and journal logging.",
+  "version": "14.0.4",
+  "authors": [
+    {
+      "name": "Muerte"
+    }
+  ],
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14",
+    "maximum": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "pf2e",
+        "type": "system"
+      },
+      {
+        "id": "sf2e",
+        "type": "system"
+      }
+    ]
+  },
+  "socket": true,
+  "readme": "README.md",
+  "changelog": "CHANGELOG.md",
+  "esmodules": [
+    "scripts/init.js"
+  ],
+  "styles": [
+    "styles/mq.css"
+  ],
+  "templates": [
+    "templates/mq-home.hbs",
+    "templates/mq-prepared-polls.hbs",
+    "templates/chat/query-card.hbs"
+  ],
+  "url": "https://github.com/muerte0666/muertes-query",
+  "manifest": "https://raw.githubusercontent.com/muerte0666/muertes-query/main/manifest.json",
+  "download": "https://github.com/muerte0666/muertes-query/releases/download/v14.0.4/muertes-query-14.0.4.zip"
+}

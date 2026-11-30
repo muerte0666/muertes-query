@@ -1,0 +1,41 @@
+<section class="mq-library-shell">
+  {{#if isGM}}
+    <header class="mq-library-toolbar">
+      <div class="mq-library-heading">
+        <span class="mq-library-version">MQ v{{version}}</span>
+        <h2>Prepared Polls</h2>
+        <span class="mq-library-sub">{{count}} saved</span>
+      </div>
+      <div class="mq-library-actions">
+        <button type="button" class="mq-mini-wide" data-action="new"><i class="fas fa-plus"></i> New</button>
+        <button type="button" class="mq-mini-wide" data-action="import"><i class="fas fa-file-import"></i> Import</button>
+        <button type="button" class="mq-mini-wide" data-action="export-all"><i class="fas fa-file-export"></i> Export All</button>
+        <input type="file" data-mq-import-file accept="application/json,.json" hidden />
+      </div>
+    </header>
+
+    <div class="mq-library-list">
+      {{#each polls}}
+        <article class="mq-library-item">
+          <div class="mq-library-main">
+            <div class="mq-library-title">{{title}}</div>
+            <div class="mq-library-meta">{{modeLabel}} choice | {{optionCount}} options</div>
+            {{#if notes}}<div class="mq-library-notes">{{notes}}</div>{{/if}}
+            <pre>{{optionsText}}</pre>
+          </div>
+          <div class="mq-library-row-actions">
+            <button type="button" class="mq-mini" data-action="run" data-poll-id="{{id}}" title="Run poll"><i class="fas fa-play"></i></button>
+            <button type="button" class="mq-mini" data-action="edit" data-poll-id="{{id}}" title="Edit poll"><i class="fas fa-pen"></i></button>
+            <button type="button" class="mq-mini" data-action="duplicate" data-poll-id="{{id}}" title="Duplicate poll"><i class="fas fa-copy"></i></button>
+            <button type="button" class="mq-mini" data-action="export" data-poll-id="{{id}}" title="Export poll"><i class="fas fa-file-export"></i></button>
+            <button type="button" class="mq-mini" data-action="delete" data-poll-id="{{id}}" title="Delete poll"><i class="fas fa-trash"></i></button>
+          </div>
+        </article>
+      {{else}}
+        <div class="mq-library-empty">No prepared polls saved.</div>
+      {{/each}}
+    </div>
+  {{else}}
+    <div class="mq-library-empty">Prepared polls are GM only.</div>
+  {{/if}}
+</section>

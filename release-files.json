@@ -1,0 +1,26 @@
+{
+  "product": "muertes-query",
+  "version": "14.0.4",
+  "repository": "muerte0666/muertes-query",
+  "zip_sha256": "9195e7de643148b036517ed32643ca504f6e9d574321619b3919c199e27ece1e",
+  "files": {
+    "CHANGELOG.md": "29733fd8155ada32f3770c98cac1749cae6fac1d1eedfb4f7938dd5fd1813dc3",
+    "module.json": "abe53d87a01b41884c0fe1d0e8128b1a6b263a6870ab0f6f32595223cd94da32",
+    "README.md": "41c328d48b3cb5efd2b861d9e64e035c064857b331e728646ffa58f54ab1c242",
+    "scripts/app/home-app.js": "29d827535247248541cf3e4db8327f2d721affb7ab7639e09b695f3ecb59bb2d",
+    "scripts/app/prepared-polls-app.js": "ad52a03495c66db77a57b1254376afdabb572a3a1ddad1dc0e687547bf2e8791",
+    "scripts/chat/commands.js": "d449368f28f2ac5b89002b64dbb88786269e422e4e6ba5dadcfe42380f356d5e",
+    "scripts/chat/query.js": "bcba1caf41500b1702ceb83d61136197cc759e0680c14f1cc1565312f9f2b423",
+    "scripts/init.js": "2919606e6cbd9465518789baf4edeb875108c1e44d94f0351f26af83143eb13c",
+    "scripts/utils/constants.js": "cf18596ea255b6773045c843a7ecffef4b20ce1abc93a4dbc72a8b422fe37657",
+    "scripts/utils/journal.js": "d39430bdfadd3c582835f58ab55e2e86a563047cd9ed49637e01fbad01587ec7",
+    "scripts/utils/settings.js": "61d36eeeea2ba87da73f4983f6ab2ac0f597c583929e9bc8232b5fd34e0b8774",
+    "scripts/utils/sockets.js": "9167dea3c1d4b02f2bce6958e5b864fd78828eec048bd3f472c2d9d5db6697d1",
+    "styles/mq.css": "d06ac9e911a3aa11049464955f16c0679baf408bd5deb5736cddb88e3e3a2e44",
+    "templates/chat/query-card.hbs": "bc2a672e2e7fb6efecce59a7e110af556672fdc02cf1b74481fc20551ebeefd6",
+    "templates/mq-home.hbs": "b68d2a012483d8d716e65efd976c936441f84bb57f960698e1e887680cc7d375",
+    "templates/mq-prepared-polls.hbs": "3c91ab28645904f2d672b38ac3e1f1313b93f67d3d263b822dd084d6a7b80904",
+    "MMDS-INSTALL.txt": "f09994a8dfb4a2e1b6028f4f202e7f9eeb10dea17c87a03e5c0f52d845ffa4d9"
+  },
+  "publication_authorized": false
+}

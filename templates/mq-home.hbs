@@ -1,0 +1,140 @@
+<section class="mq-home-shell">
+  <div class="mq-home-frame">
+    <div class="mq-home-inner">
+      <header class="mq-home-header">
+        <div class="mq-home-title">
+          <i class="fas fa-square-poll-horizontal"></i>
+          <div>
+            <h2>Muerte's Query</h2>
+            <div class="mq-home-sub">Chat-first questions, votes, reveals, repeated runs, and journal outcomes.</div>
+          </div>
+        </div>
+        <div class="mq-home-badges">
+          <span class="mq-home-badge"><strong>MQ</strong> v{{version}}</span>
+          <span class="mq-home-badge">PF2e</span>
+          <span class="mq-home-badge">SF2e</span>
+          <span class="mq-home-badge">Foundry 14+</span>
+        </div>
+      </header>
+
+      <section class="mq-home-grid">
+        <article class="mq-home-card">
+          <h3>About</h3>
+          <p>
+            Muerte's Query turns a short chat command into a table-ready question card. Players answer in chat,
+            the GM can reveal or hide results, and finished results can be written to a journal log.
+          </p>
+          <div class="mq-home-buttons">
+            {{#if isGM}}
+              <button type="button" class="mq-mini-wide" data-action="settings"><i class="fas fa-gear"></i> Module Settings</button>
+              <button type="button" class="mq-mini-wide" data-action="library"><i class="fas fa-folder-open"></i> Prepared Polls</button>
+            {{/if}}
+            <button type="button" class="mq-mini-wide" data-action="close"><i class="fas fa-xmark"></i> Close</button>
+          </div>
+        </article>
+
+        <article class="mq-home-card">
+          <h3>What It Does</h3>
+          <ul class="mq-home-list">
+            <li>Single-choice bubbles or <strong>-multi</strong> checkbox questions</li>
+            <li>GM-only results until the GM reveals the card</li>
+            <li>Repeat the same query while keeping each run separate</li>
+            <li>Overall totals add matching answers across repeated runs</li>
+          </ul>
+        </article>
+
+        <article class="mq-home-card mq-home-span mq-home-legend">
+          <h3>Commands</h3>
+          <ul class="mq-home-list mq-home-list-columns">
+            <li><strong>/p Title</strong> creates a single-choice query.</li>
+            <li>Each hard return after the title becomes one option.</li>
+            <li><strong>/p -multi Title</strong> creates a multiple-choice query.</li>
+            <li><strong>!mq</strong> opens this home splash.</li>
+            <li><strong>!mqlib</strong> opens the GM prepared poll library.</li>
+            <li>Players can change bubbles or uncheck boxes until voting is closed.</li>
+          </ul>
+        </article>
+
+        <article class="mq-home-card mq-home-span">
+          <h3>Table Controls</h3>
+          <div class="mq-control-grid" aria-label="Query card controls">
+            <div class="mq-control-item">
+              <span class="mq-control-icon"><i class="fas fa-eye"></i></span>
+              <strong>Reveal</strong>
+              <small>show or hide player results</small>
+            </div>
+            <div class="mq-control-item">
+              <span class="mq-control-icon"><i class="fas fa-lock"></i></span>
+              <strong>Close</strong>
+              <small>lock or reopen voting</small>
+            </div>
+            <div class="mq-control-item">
+              <span class="mq-control-icon"><i class="fas fa-repeat"></i></span>
+              <strong>Run Again</strong>
+              <small>fresh card, same choices</small>
+            </div>
+            <div class="mq-control-item">
+              <span class="mq-control-icon"><i class="fas fa-book-medical"></i></span>
+              <strong>Save Run</strong>
+              <small>write this result to journal</small>
+            </div>
+            <div class="mq-control-item">
+              <span class="mq-control-icon"><i class="fas fa-chart-column"></i></span>
+              <strong>Save Overall</strong>
+              <small>combine repeated runs</small>
+            </div>
+            <div class="mq-control-item">
+              <span class="mq-control-icon"><i class="fas fa-flag-checkered"></i></span>
+              <strong>Outcome</strong>
+              <small>record the final GM note</small>
+            </div>
+          </div>
+        </article>
+
+        <article class="mq-home-card mq-home-status">
+          <h3>Current Defaults</h3>
+          <div class="mq-status-list">
+            <span><b>Mode</b> {{defaultMode}}</span>
+            <span><b>Results</b> {{resultsVisibility}}</span>
+            <span><b>Create</b> {{#if playersCanCreate}}Players{{else}}GM only{{/if}}</span>
+            <span><b>Changes</b> {{#if playersCanChange}}On{{else}}Off{{/if}}</span>
+          </div>
+        </article>
+
+        <article class="mq-home-card mq-home-status">
+          <h3>Query Journal</h3>
+          <div class="mq-status-list">
+            <span><b>Journal</b> {{journalName}}</span>
+            <span><b>Status</b> {{#if journalExists}}Ready{{else}}Creates on first save{{/if}}</span>
+          </div>
+          <div class="mq-home-buttons mq-home-buttons-single">
+            <button type="button" class="mq-mini-wide" data-action="journal"><i class="fas fa-book-open"></i> Open Journal</button>
+          </div>
+        </article>
+
+        <article class="mq-home-card mq-home-span">
+          <h3>Created by Muerte</h3>
+          <div class="mq-home-created">
+            <div class="mq-home-created-meta">Professional GM &bull; PF2e Specialist &bull; Foundry Module Developer &bull; USMC Veteran</div>
+            <div class="mq-home-pills">
+              <a class="mq-pill-btn" href="{{authorUrl}}" target="_blank" rel="noopener noreferrer">
+                <i class="fa-solid fa-dice-d20"></i> StartPlaying Profile
+              </a>
+
+              <a class="mq-pill-btn" href="{{discordUrl}}" target="_blank" rel="noopener noreferrer">
+                <i class="fa-brands fa-discord"></i> Discord Community
+              </a>
+              <a class="mq-pill-btn" href="{{patreonUrl}}" target="_blank" rel="noopener noreferrer">
+                <i class="fa-brands fa-patreon"></i> Join my Patreon
+              </a>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <footer class="mq-home-footer">
+        This home splash appears when the module version changes. Enable the startup setting to show it every launch.
+      </footer>
+    </div>
+  </div>
+</section>

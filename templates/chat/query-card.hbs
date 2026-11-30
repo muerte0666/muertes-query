@@ -1,0 +1,68 @@
+<div class="mq-query-card {{#if state.locked}}is-locked{{/if}}" style="--mq-accent: {{borderColor}}; --mq-tint-bg: {{tintBackground}};" data-query-id="{{state.id}}">
+  <div class="mq-card-header">
+    <div class="mq-card-title">
+      <i class="fas fa-square-poll-horizontal"></i>
+      <div>
+        <h3>{{state.title}}</h3>
+        <div class="mq-card-meta"><i class="fas {{modeIcon}}"></i> {{modeLabel}} | Run {{state.runIndex}} | {{respondentCount}} responded</div>
+      </div>
+    </div>
+    <div class="mq-card-badges">
+    <span class="mq-pill mq-module-version" title="{{moduleName}}">MQ v{{moduleVersion}}</span>
+    {{#if state.locked}}<span class="mq-pill mq-pill-red">Locked</span>{{/if}}
+    {{#if state.revealed}}<span class="mq-pill mq-pill-blue">Revealed</span>{{/if}}
+    </div>
+  </div>
+
+  <div class="mq-options">
+    {{#each options}}
+      <button type="button" class="mq-option {{#if checked}}is-selected{{/if}} {{#if isWinner}}is-winner{{/if}}" data-mq-vote="{{index}}" {{#unless ../canVote}}disabled{{/unless}}>
+        <span class="mq-choice-icon">
+          {{#if (eq ../state.mode "multi")}}
+            <i class="far {{#if checked}}fa-square-check{{else}}fa-square{{/if}}"></i>
+          {{else}}
+            <i class="far {{#if checked}}fa-circle-dot{{else}}fa-circle{{/if}}"></i>
+          {{/if}}
+        </span>
+        <span class="mq-option-label">{{label}}</span>
+        {{#if ../canSeeResults}}<span class="mq-count">{{count}}</span>{{/if}}
+      </button>
+      {{#if ../canSeeResults}}
+        {{#if canSeeNames}}<div class="mq-voters">{{#if voters}}{{voters}}{{else}}No votes{{/if}}</div>{{/if}}
+      {{/if}}
+    {{/each}}
+  </div>
+
+  <div class="mq-card-actions">
+    <div class="mq-gm-results">
+      <div class="mq-gm-results-title">GM Results</div>
+      {{#each gmRows}}
+        <div class="mq-gm-result-row">
+          <span>{{option}}</span>
+          <b>{{count}}</b>
+          <em>{{#if votersText}}{{votersText}}{{else}}No votes{{/if}}</em>
+        </div>
+      {{/each}}
+    </div>
+    {{#if showAggregate}}
+      <div class="mq-gm-results mq-gm-overall">
+        <div class="mq-gm-results-title">Overall Results - {{aggregateRunCount}} Runs / {{aggregateRespondentCount}} Responses</div>
+        {{#each aggregateRows}}
+          <div class="mq-gm-result-row">
+            <span>{{option}}</span>
+            <b>{{count}}</b>
+            <em>{{#if votersText}}{{votersText}}{{else}}No votes{{/if}}</em>
+          </div>
+        {{/each}}
+      </div>
+    {{/if}}
+    <div class="mq-gm-actions">
+      <button type="button" class="mq-mini" data-mq-control="reveal" title="Reveal or hide public results"><i class="fas {{#if state.revealed}}fa-eye{{else}}fa-eye-slash{{/if}}"></i></button>
+      <button type="button" class="mq-mini" data-mq-control="lock" title="Lock or unlock voting"><i class="fas {{#if state.locked}}fa-lock{{else}}fa-lock-open{{/if}}"></i></button>
+      <button type="button" class="mq-mini" data-mq-control="rerun" title="Run this query again"><i class="fas fa-repeat"></i></button>
+      <button type="button" class="mq-mini" data-mq-control="save" title="Save results to journal"><i class="fas fa-book-medical"></i></button>
+      <button type="button" class="mq-mini" data-mq-control="aggregate" title="Save overall results"><i class="fas fa-chart-column"></i></button>
+      <button type="button" class="mq-mini" data-mq-control="outcome" title="Save final outcome"><i class="fas fa-flag-checkered"></i></button>
+    </div>
+  </div>
+</div>

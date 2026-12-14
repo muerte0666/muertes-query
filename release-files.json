@@ -1,12 +1,13 @@
 {
   "product": "muertes-query",
-  "version": "14.0.4",
+  "version": "14.0.6",
   "repository": "muerte0666/muertes-query",
-  "zip_sha256": "9195e7de643148b036517ed32643ca504f6e9d574321619b3919c199e27ece1e",
+  "zip_sha256": "8b3d3a8617c46b3703a55497e2303839af1c4e2b1af1189708934f7f167fa6a8",
   "files": {
-    "CHANGELOG.md": "29733fd8155ada32f3770c98cac1749cae6fac1d1eedfb4f7938dd5fd1813dc3",
-    "module.json": "abe53d87a01b41884c0fe1d0e8128b1a6b263a6870ab0f6f32595223cd94da32",
+    "CHANGELOG.md": "0e69fd0cbed135d8a0f0530625148e81fe60352162678e6fd68883a67ca96e5a",
+    "MMDS-INSTALL.txt": "f19a05604400723c669222fe8739f19f5e6291a3465c5744037a8e12d2632bc0",
     "README.md": "41c328d48b3cb5efd2b861d9e64e035c064857b331e728646ffa58f54ab1c242",
+    "module.json": "9eac973a2eba85aa86d0b82d59edb788266cafb981ef234b05a5e7d7b97c789d",
     "scripts/app/home-app.js": "29d827535247248541cf3e4db8327f2d721affb7ab7639e09b695f3ecb59bb2d",
     "scripts/app/prepared-polls-app.js": "ad52a03495c66db77a57b1254376afdabb572a3a1ddad1dc0e687547bf2e8791",
     "scripts/chat/commands.js": "d449368f28f2ac5b89002b64dbb88786269e422e4e6ba5dadcfe42380f356d5e",
@@ -19,8 +20,7 @@
     "styles/mq.css": "d06ac9e911a3aa11049464955f16c0679baf408bd5deb5736cddb88e3e3a2e44",
     "templates/chat/query-card.hbs": "bc2a672e2e7fb6efecce59a7e110af556672fdc02cf1b74481fc20551ebeefd6",
     "templates/mq-home.hbs": "b68d2a012483d8d716e65efd976c936441f84bb57f960698e1e887680cc7d375",
-    "templates/mq-prepared-polls.hbs": "3c91ab28645904f2d672b38ac3e1f1313b93f67d3d263b822dd084d6a7b80904",
-    "MMDS-INSTALL.txt": "f09994a8dfb4a2e1b6028f4f202e7f9eeb10dea17c87a03e5c0f52d845ffa4d9"
+    "templates/mq-prepared-polls.hbs": "3c91ab28645904f2d672b38ac3e1f1313b93f67d3d263b822dd084d6a7b80904"
   },
   "publication_authorized": false
 }

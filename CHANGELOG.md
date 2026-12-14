@@ -1,3 +1,7 @@
+## 14.0.8
+
+- Fix Foundry v14 settings menu registration so Home/Commands launchers initialize and startup splash settings are registered.
+
 ## 14.0.7
 
 - Publish the /query command migration, settings Home/Commands launchers and matching in-module help. /p is no longer handled; !mq and !query remain available.

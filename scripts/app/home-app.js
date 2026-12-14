@@ -2,7 +2,9 @@ import { MQ } from "../utils/constants.js";
 import { ensureQueryJournal } from "../utils/journal.js";
 import { MQPreparedPollsApp } from "./prepared-polls-app.js";
 
-export class MQHomeApp extends Application {
+export class MQHomeApp extends FormApplication {
+  async _updateObject() {}
+
   static get defaultOptions() {
     const merge = (typeof foundry !== "undefined" && foundry?.utils?.mergeObject)
       ? foundry.utils.mergeObject
@@ -53,7 +55,9 @@ export class MQHomeApp extends Application {
   }
 }
 
-export class MQCommandsApp extends Application {
+export class MQCommandsApp extends FormApplication {
+  async _updateObject() {}
+
   static get defaultOptions() {
     return foundry.utils.mergeObject(super.defaultOptions, {
       id: "mq-commands", title: `${MQ.NAME}: Commands`,

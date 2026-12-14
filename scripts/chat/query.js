@@ -55,7 +55,7 @@ async function renderMqTemplate(path, data) {
 
 export function parseQueryCommand(message) {
   const raw = String(message ?? "").replace(/\r\n/g, "\n").trim();
-  const match = raw.match(/^(\/p|!mq|!query)\b([\s\S]*)$/i);
+  const match = raw.match(/^(\/query|!mq|!query)(?=\s|$)([\s\S]*)$/i);
   if (!match) return null;
 
   let body = String(match[2] ?? "").trim();

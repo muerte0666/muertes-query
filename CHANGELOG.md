@@ -1,3 +1,9 @@
+## 14.0.7
+
+- Publish the /query command migration, settings Home/Commands launchers and matching in-module help. /p is no longer handled; !mq and !query remain available.
+- Replace development/build-folder notes in the README with installation, updates and usage instructions.
+- Retain the unsupported manifest templates-field correction from 14.0.6.
+
 ## 14.0.6
 
 - Remove the unsupported top-level templates manifest field to eliminate Foundry package warnings. Template files and runtime loading are preserved.

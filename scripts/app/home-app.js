@@ -42,6 +42,7 @@ export class MQHomeApp extends Application {
     super.activateListeners(html);
     html.find?.("[data-action='settings']").on("click", () => game.settings.sheet?.render(true));
     html.find?.("[data-action='library']").on("click", () => new MQPreparedPollsApp().render(true));
+    html.find?.("[data-action='commands']").on("click", () => new MQCommandsApp().render(true));
     html.find?.("[data-action='close']").on("click", () => this.close());
     html.find?.("[data-action='journal']").on("click", async () => {
       if (!game.user?.isGM) return ui.notifications.warn(`${MQ.ABBR}: GM only.`);
@@ -49,5 +50,15 @@ export class MQHomeApp extends Application {
       journal.sheet?.render(true);
       this.render(false);
     });
+  }
+}
+
+export class MQCommandsApp extends Application {
+  static get defaultOptions() {
+    return foundry.utils.mergeObject(super.defaultOptions, {
+      id: "mq-commands", title: `${MQ.NAME}: Commands`,
+      template: `modules/${MQ.ID}/templates/mq-commands.hbs`,
+      width: 720, height: 680, resizable: true, classes: ["mq-app"],
+    }, { inplace: false });
   }
 }

@@ -1,11 +1,22 @@
+import { MQHomeApp, MQCommandsApp } from "../app/home-app.js";
 import { MQ, QUERY_MODES } from "./constants.js";
 
 export function registerSettings() {
+  game.settings.registerMenu(MQ.ID, "home", {
+    name: "Home / Splash", label: "Open Home", icon: "fas fa-square-poll-horizontal",
+    hint: "Open Query's home, update highlights, and command help.",
+    type: MQHomeApp, restricted: false,
+  });
+  game.settings.registerMenu(MQ.ID, "commands", {
+    name: "Commands / Getting Started", label: "Open Commands", icon: "fas fa-book-open",
+    hint: "Learn how to format questions, vote, and save results.",
+    type: MQCommandsApp, restricted: false,
+  });
   const version = game.modules.get(MQ.ID)?.version ?? MQ.VERSION;
 
   game.settings.register(MQ.ID, "defaultMode", {
     name: `${MQ.NAME} (v${version}) - Defaults: Query mode`,
-    hint: "Default selection style when /p does not include an inline mode option.",
+    hint: "Default selection style when /query does not include an inline mode option.",
     scope: "world",
     config: true,
     type: String,
@@ -31,7 +42,7 @@ export function registerSettings() {
 
   game.settings.register(MQ.ID, "playersCanCreateQueries", {
     name: "Access: Players can create queries",
-    hint: "If disabled, only GMs can create /p query cards.",
+    hint: "If disabled, only GMs can create /query query cards.",
     scope: "world",
     config: true,
     type: Boolean,

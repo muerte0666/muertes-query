@@ -18,6 +18,14 @@
       </header>
 
       <section class="mq-home-grid">
+        <article class="mq-home-card mq-home-span">
+          <h3>What's New in v{{version}}</h3>
+          <ul class="mq-home-list">
+            <li>Use <strong>/query</strong> to create questions. The old /p prefix is no longer handled by Query.</li>
+            <li>Open Home or Commands directly from Module Settings.</li>
+            <li>New getting-started examples explain formatting, voting, and GM controls.</li>
+          </ul>
+        </article>
         <article class="mq-home-card">
           <h3>About</h3>
           <p>
@@ -29,6 +37,7 @@
               <button type="button" class="mq-mini-wide" data-action="settings"><i class="fas fa-gear"></i> Module Settings</button>
               <button type="button" class="mq-mini-wide" data-action="library"><i class="fas fa-folder-open"></i> Prepared Polls</button>
             {{/if}}
+            <button type="button" class="mq-mini-wide" data-action="commands"><i class="fas fa-book-open"></i> Commands / Getting Started</button>
             <button type="button" class="mq-mini-wide" data-action="close"><i class="fas fa-xmark"></i> Close</button>
           </div>
         </article>
@@ -46,9 +55,9 @@
         <article class="mq-home-card mq-home-span mq-home-legend">
           <h3>Commands</h3>
           <ul class="mq-home-list mq-home-list-columns">
-            <li><strong>/p Title</strong> creates a single-choice query.</li>
-            <li>Each hard return after the title becomes one option.</li>
-            <li><strong>/p -multi Title</strong> creates a multiple-choice query.</li>
+            <li><strong>/query -single Title</strong> creates a single-choice query.</li>
+            <li>Use Shift+Enter for each option line, then Enter to send.</li>
+            <li><strong>/query -multi Title</strong> creates a multiple-choice query.</li>
             <li><strong>!mq</strong> opens this home splash.</li>
             <li><strong>!mqlib</strong> opens the GM prepared poll library.</li>
             <li>Players can change bubbles or uncheck boxes until voting is closed.</li>

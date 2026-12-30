@@ -48,6 +48,22 @@ test('cancelling the outcome window saves nothing', async () => {
   const m = await poll(); const done = Q.applyControl({ messageId: m.id, action: 'outcome', userId: gm.id });
   await new Promise(r => setTimeout(r, 5)); dialogs[0].buttons.cancel.callback(); await done; assert.equal(pages.length, 0); assert.equal(Q.getState(m).saved, false);
 });
+test('hidden results are not in the card that players receive', async () => {
+  const m = await poll(); await vote(m, ann, 1); assert.doesNotMatch(m.content, /ann|GM:|\d/);
+});
+test('revealed results hide the names unless the GM allows them', async () => {
+  const m = await poll(); await vote(m, ann, 1); await Q.applyControl({ messageId: m.id, action: 'reveal', userId: gm.id });
+  assert.match(m.content, /Right 1/); assert.doesNotMatch(m.content, /ann/);
+  settings.showVoterNamesToPlayers = true; await vote(m, bob, 1); assert.match(m.content, /ann, bob/);
+});
+test('the GM still gets counts and names, escaped', async () => {
+  const m = await poll({ options: ['<b>Left</b>', 'Right'] }); await vote(m, ann, 0);
+  const html = Q.gmResultsHtml(Q.getState(m)); assert.match(html, /ann/); assert.match(html, /&lt;b&gt;Left/); assert.doesNotMatch(html, /<b>Left/);
+});
+test('the GM sees the overall results of repeated queries', async () => {
+  const m = await poll(); await vote(m, ann, 0); await Q.applyControl({ messageId: m.id, action: 'rerun', userId: gm.id });
+  const second = game.messages[1]; await vote(second, bob, 0); assert.match(Q.gmResultsHtml(Q.getState(second)), /2 Runs \/ 2 Responses/);
+});
 test('a player\'s vote goes to the GM', () => { game.user = ann; S.emitOrRunGM({ type: 'vote', messageId: 'x', optionIndex: 0, userId: 'ann' }); assert.equal(emitted.length, 1); assert.equal(warnings.length, 0); });
 test('commands are read as documented', () => {
   assert.deepEqual(Q.parseQueryCommand('/query -multi Pick rewards\nGold\n\nContacts '), { title: 'Pick rewards', options: ['Gold', 'Contacts'], mode: 'multi' });

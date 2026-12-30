@@ -34,28 +34,6 @@
   </div>
 
   <div class="mq-card-actions">
-    <div class="mq-gm-results">
-      <div class="mq-gm-results-title">GM Results</div>
-      {{#each gmRows}}
-        <div class="mq-gm-result-row">
-          <span>{{option}}</span>
-          <b>{{count}}</b>
-          <em>{{#if votersText}}{{votersText}}{{else}}No votes{{/if}}</em>
-        </div>
-      {{/each}}
-    </div>
-    {{#if showAggregate}}
-      <div class="mq-gm-results mq-gm-overall">
-        <div class="mq-gm-results-title">Overall Results - {{aggregateRunCount}} Runs / {{aggregateRespondentCount}} Responses</div>
-        {{#each aggregateRows}}
-          <div class="mq-gm-result-row">
-            <span>{{option}}</span>
-            <b>{{count}}</b>
-            <em>{{#if votersText}}{{votersText}}{{else}}No votes{{/if}}</em>
-          </div>
-        {{/each}}
-      </div>
-    {{/if}}
     <div class="mq-gm-actions">
       <button type="button" class="mq-mini" data-mq-control="reveal" title="Reveal or hide public results"><i class="fas {{#if state.revealed}}fa-eye{{else}}fa-eye-slash{{/if}}"></i></button>
       <button type="button" class="mq-mini" data-mq-control="lock" title="Lock or unlock voting"><i class="fas {{#if state.locked}}fa-lock{{else}}fa-lock-open{{/if}}"></i></button>

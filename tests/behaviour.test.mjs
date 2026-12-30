@@ -32,6 +32,9 @@ test('one player with several answers is one respondent', async () => {
   const m = await poll({ mode: 'multi' }); await vote(m, ann, 0); await vote(m, ann, 1); assert.equal(J.summarizeQuery(Q.getState(m)).totalRespondents, 1);
 });
 test('unlocking allows votes again', async () => { const m = await poll(); await control(m, 'lock'); await control(m, 'lock'); await vote(m, ann, 0); assert.deepEqual(chosen(m, ann), [0]); });
+test('hiding results again takes them off the card', async () => {
+  const m = await poll(); await vote(m, ann, 1); await control(m, 'reveal'); assert.match(m.content, /Right 1/); await control(m, 'reveal'); assert.doesNotMatch(m.content, /\d/);
+});
 test('players cannot use the GM controls', async () => {
   const m = await poll(); game.user = ann; await control(m, 'reveal', ann); assert.equal(Q.getState(m).revealed, false); assert.equal(warnings.length, 1);
 });
@@ -51,6 +54,17 @@ test('nobody wins without votes', () => watchCards(async winners => {
 }));
 test('the templates never insert text unescaped', () => {
   for (const f of ['chat/query-card', 'mq-prepared-polls', 'mq-home']) assert.doesNotMatch(readFileSync(new URL(`../templates/${f}.hbs`, import.meta.url), 'utf8'), /\{\{\{|\{\{&/);
+});
+test('journal pages and GM results escape titles, options, names and the outcome', async t => {
+  ann.name = NASTY; t.after(() => { ann.name = 'ann'; });
+  const m = await poll({ title: NASTY, options: [NASTY, 'b'] }); await vote(m, ann, 0); const s = Q.getState(m);
+  for (const html of [J.buildJournalHtml(s, { outcome: NASTY }), J.buildAggregateJournalHtml([s]), Q.gmResultsHtml(s)]) { assert.match(html, /&lt;img/); assert.doesNotMatch(html, /<img/); }
+});
+test('the GM gets the results on the card, a player only the own choice', async () => {
+  const m = await poll(); await vote(m, ann, 1); let c = card(); await run('renderChatMessageHTML', m, c.root);
+  assert.equal(c.old.removed, true); assert.match(c.actions.added[0], /ann/);
+  game.user = ann; c = card(); await run('renderChatMessageHTML', m, c.root);
+  assert.equal(c.actions.added.length, 0); assert.deepEqual(c.buttons.map(b => b.attributes['aria-pressed']), ['false', 'true']);
 });
 test('other chat messages are left alone', async () => { const root = new El('li'); await run('renderChatMessageHTML', { id: 'x' }, root); assert.equal(root.classes.size, 0); });
 test('overall results add up equal answers and count the runs', async () => {

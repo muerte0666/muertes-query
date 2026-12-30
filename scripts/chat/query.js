@@ -140,12 +140,24 @@ function nextRunIndexForState(state) {
   return Math.max(fromMessages, fromState);
 }
 
+function resultListHtml(title, rows, extraClass = "") {
+  return `<div class="mq-gm-results${extraClass}"><div class="mq-gm-results-title">${esc(title)}</div>${rows.map((row) => `
+    <div class="mq-gm-result-row"><span>${esc(row.option)}</span><b>${esc(row.count)}</b><em>${esc(row.voters.join(", ") || "No votes")}</em></div>`).join("")}</div>`;
+}
+
+// Built on the GM's computer only. The chat message goes to every player, so it must not contain hidden results.
+export function gmResultsHtml(state) {
+  let html = resultListHtml("GM Results", summarizeQuery(state).rows);
+  const runs = state.seriesId ? getSeriesStates(state.seriesId) : [];
+  if (runs.length > 1) {
+    const all = summarizeAggregate(runs);
+    html += resultListHtml(`Overall Results - ${all.runCount} Runs / ${all.totalRespondents} Responses`, all.rows, " mq-gm-overall");
+  }
+  return html;
+}
+
 async function renderCardHtml(state) {
   const summary = summarizeQuery(state);
-  const seriesStates = (state.seriesId ? getSeriesStates(state.seriesId) : [state])
-    .map((run) => run.id === state.id ? state : run);
-  if (!seriesStates.some((run) => run.id === state.id)) seriesStates.push(state);
-  const aggregate = summarizeAggregate(seriesStates.length ? seriesStates : [state]);
   const showPublicNames = Boolean(setting("showVoterNamesToPlayers", false));
   const canSeeResults = Boolean(state.revealed);
   const canSeeNames = Boolean(state.revealed && showPublicNames);
@@ -165,7 +177,7 @@ async function renderCardHtml(state) {
       index,
       checked: false,
       count: row.count,
-      voters: row.voters.join(", "),
+      voters: canSeeNames ? row.voters.join(", ") : "",
       canSeeNames,
       isWinner: highlightWinners && winningCount > 0 && row.count === winningCount,
     };
@@ -179,11 +191,6 @@ async function renderCardHtml(state) {
     canVote: !state.locked,
     canSeeResults,
     respondentCount: summary.totalRespondents,
-    gmRows: summary.rows.map((row) => ({ ...row, votersText: row.voters.join(", ") })),
-    aggregateRows: aggregate.rows.map((row) => ({ ...row, votersText: row.voters.join(", ") })),
-    aggregateRunCount: aggregate.runCount,
-    aggregateRespondentCount: aggregate.totalRespondents,
-    showAggregate: aggregate.runCount > 1,
     modeLabel: state.mode === QUERY_MODES.MULTI ? "Multiple Choice" : "Single Choice",
     modeIcon: state.mode === QUERY_MODES.MULTI ? "fa-square-check" : "fa-circle-dot",
     borderColor,
@@ -456,6 +463,11 @@ export function registerQueryCardHandlers() {
     root?.classList?.add("mq-chat-message");
     card.closest?.(".chat-message")?.classList?.add("mq-chat-message");
     syncActiveVoteIndicators(message, card);
+    if (game.user?.isGM) {
+      // Cards from older versions carry their own copy.
+      card.querySelectorAll(".mq-gm-results").forEach((el) => el.remove());
+      card.querySelector(".mq-card-actions")?.insertAdjacentHTML("afterbegin", gmResultsHtml(getState(message)));
+    }
     const messageId = message.id;
 
     card.querySelectorAll("[data-mq-vote]").forEach((el) => {

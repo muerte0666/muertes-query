@@ -66,7 +66,23 @@ function chatInputFromTarget(target) {
   return chatRoot ? input : null;
 }
 
-function handleInlineQueryCommand(raw) {
+function windowFor(raw) {
+  const command = String(raw ?? "").trim().toLowerCase();
+  if (command === "!mq") return openHome;
+  if (["!mqlib", "!mq library", "!mq prep"].includes(command)) return openLibrary;
+  return null;
+}
+
+function isCommand(raw) {
+  return Boolean(windowFor(raw) ?? parseQueryCommand(raw));
+}
+
+function handleCommand(raw) {
+  const open = windowFor(raw);
+  if (open) {
+    open();
+    return true;
+  }
   const parsed = parseQueryCommand(raw);
   if (!parsed) return false;
   createQueryMessage(parsed);
@@ -79,12 +95,12 @@ function interceptQueryChatInput(event) {
   if (!input) return;
 
   const raw = elementText(input);
-  if (!parseQueryCommand(raw)) return;
+  if (!isCommand(raw)) return;
 
   event.preventDefault();
   event.stopImmediatePropagation();
   clearElementText(input);
-  handleInlineQueryCommand(raw);
+  handleCommand(raw);
 }
 
 function interceptQueryChatSubmit(event) {
@@ -92,12 +108,12 @@ function interceptQueryChatSubmit(event) {
   if (!form?.matches?.("#chat-form, form.chat-form")) return;
   const input = form.querySelector("textarea, input, [contenteditable='true'], .ProseMirror");
   const raw = elementText(input);
-  if (!parseQueryCommand(raw)) return;
+  if (!isCommand(raw)) return;
 
   event.preventDefault();
   event.stopImmediatePropagation();
   clearElementText(input);
-  handleInlineQueryCommand(raw);
+  handleCommand(raw);
 }
 
 function registerChatInputInterceptor() {
@@ -109,28 +125,14 @@ export function registerQueryCommands() {
   registerChatInputInterceptor();
 
   Hooks.on("chatMessage", (_chatLog, message, _data) => {
-    const command = String(message ?? "").trim().toLowerCase();
-    if (command === "!mq") {
-      openHome();
-      return false;
-    }
-    if (command === "!mqlib" || command === "!mq library" || command === "!mq prep") {
-      openLibrary();
-      return false;
-    }
-
-    const parsed = parseQueryCommand(message);
-    if (!parsed) return;
-    handleInlineQueryCommand(message);
-    return false;
+    if (handleCommand(message)) return false;
   });
 
   Hooks.on("createChatMessage", async (message) => {
     try {
-      const content = plainText(message?.content).toLowerCase();
-      if (content === "!mq") openHome();
-      else if (content === "!mqlib" || content === "!mq library" || content === "!mq prep") openLibrary();
-      else return;
+      const open = windowFor(plainText(message?.content));
+      if (!open) return;
+      open();
       const authorId = message?.author?.id ?? message?.user?.id ?? message?.user;
       if (authorId && authorId === game.user?.id) await message.delete();
     } catch (_e) {}

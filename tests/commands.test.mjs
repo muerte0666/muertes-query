@@ -24,6 +24,10 @@ const posted = (content, author) => { const m = { content, author, deleted: 0, d
 
 test('a poll typed in the chat box makes one card and empties the box', async () => { assert.deepEqual(await type('/query Which?\na\nb'), { left: '', taken: true }); assert.equal(game.messages.length, 1); });
 test('normal text and other commands stay with Foundry', async () => { for (const t of ['hello', '/roll 1d20', '/queryx']) assert.deepEqual(await type(t), { left: t, taken: false }); });
+test('!mq typed in the chat box opens Home', async () => { await type('!mq'); assert.deepEqual([opened, warnings], [['home'], []]); });
+test('!mqlib, !mq library and !mq prep typed in the chat box open the prepared polls', async () => {
+  for (const t of ['!mqlib', '!mq library', ' !MQ prep ']) await type(t); assert.deepEqual([opened, warnings], [['library', 'library', 'library'], []]);
+});
 test('a poll may be called "library"', async () => { await type('!mq library\na\nb'); assert.deepEqual([opened.length, game.messages.length], [0, 1]); });
 test('the same commands work through Foundry\'s chat hook', async () => {
   for (const t of ['!mq', '!mq prep', '/query T\na']) await run('chatMessage', null, t, {});

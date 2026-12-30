@@ -6,6 +6,14 @@ const respondents = m => J.summarizeQuery(Q.getState(m)).totalRespondents;
 
 test('a vote is saved', async () => { const m = await poll(); await vote(m, ann, 1); assert.deepEqual(chosen(m, ann), [1]); assert.equal(respondents(m), 1); });
 test('clicking another answer moves the vote', async () => { const m = await poll(); await vote(m, ann, 0); await vote(m, ann, 1); assert.deepEqual(chosen(m, ann), [1]); });
+test('clicking the chosen answer again withdraws the vote', async () => {
+  const m = await poll(); await vote(m, ann, 0); await vote(m, ann, 0);
+  assert.deepEqual(chosen(m, ann), []); assert.equal(respondents(m), 0);
+});
+test('unticking the last box withdraws the vote', async () => {
+  const m = await poll({ mode: 'multi' }); await vote(m, ann, 0); await vote(m, ann, 1); await vote(m, ann, 0); await vote(m, ann, 1);
+  assert.deepEqual(chosen(m, ann), []); assert.equal(respondents(m), 0);
+});
 test('someone who withdrew can vote again', async () => { const m = await poll(); await vote(m, ann, 0); await vote(m, ann, 0); await vote(m, ann, 0); assert.deepEqual(chosen(m, ann), [0]); });
 test('votes that arrive together all count', async () => {
   const m = await poll(); await Promise.all([vote(m, ann, 0), vote(m, bob, 1), vote(m, gm, 1)]);

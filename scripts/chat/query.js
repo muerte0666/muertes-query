@@ -25,8 +25,8 @@ function setting(name, fallback) {
 function setUserVote(state, userId, selected) {
   if (!state.votes) state.votes = {};
   const choices = Array.isArray(selected) ? selected.filter(Number.isInteger) : [];
-  if (choices.length) state.votes[userId] = choices;
-  else delete state.votes[userId];
+  // Foundry merges flags: a key that is deleted here would stay in the message, an empty list is saved.
+  state.votes[userId] = choices;
 }
 
 function clamp01(value, fallback) {

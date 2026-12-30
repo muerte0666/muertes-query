@@ -52,7 +52,7 @@ export function summarizeQuery(state) {
     const voters = voterIds.map((id) => game.users?.get(id)?.name ?? "Unknown");
     return { index, option, count: voterIds.length, voters };
   });
-  const totalRespondents = Object.keys(votes).length;
+  const totalRespondents = Object.values(votes).filter((selected) => Array.isArray(selected) && selected.length).length;
   return { rows, totalRespondents };
 }
 

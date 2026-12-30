@@ -12,12 +12,14 @@ function shouldHandleAsGM(payload) {
 }
 
 export function registerSocketHandlers() {
-  game.socket?.on(MQ.SOCKET, async (payload = {}) => {
+  game.socket?.on(MQ.SOCKET, async (payload = {}, senderId = "") => {
     try {
       if (!payload?.type) return;
       if (!shouldHandleAsGM(payload)) return;
-      if (payload.type === "vote") await applyVote(payload);
-      if (payload.type === "control") await applyControl(payload);
+      // Foundry names the sender. The user id inside the message could be anyone's.
+      const request = { ...payload, userId: senderId };
+      if (payload.type === "vote") await applyVote(request);
+      if (payload.type === "control" && game.users?.get(senderId)?.isGM) await applyControl(request);
     } catch (err) {
       console.error(`[${MQ.ABBR}] socket error`, err);
     }

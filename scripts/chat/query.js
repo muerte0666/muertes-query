@@ -263,11 +263,20 @@ export function voteProblem({ messageId, userId }) {
   return "";
 }
 
+// Clicks mean "on" or "off" as the user saw the card. A double click or a message that arrives twice then does no harm.
+export function withIntent(payload) {
+  const state = getState(game.messages?.get(payload.messageId));
+  if (payload.type === "vote") return { ...payload, on: !state.votes?.[payload.userId]?.includes(Number(payload.optionIndex)) };
+  if (payload.action === "reveal") return { ...payload, on: !state.revealed };
+  if (payload.action === "lock") return { ...payload, on: !state.locked };
+  return payload;
+}
+
 export function applyVote(vote) {
   return inOrder(vote.messageId, () => countVote(vote));
 }
 
-async function countVote({ messageId, userId, optionIndex }) {
+async function countVote({ messageId, userId, optionIndex, on }) {
   const message = game.messages?.get(messageId);
   if (!message) return;
   const state = getState(message);
@@ -281,14 +290,17 @@ async function countVote({ messageId, userId, optionIndex }) {
   const voter = game.users?.get(userId);
   const canChange = voter?.isGM || setting("playersCanChangeVotes", true);
   if (!canChange && current.length) return;
+  const wasOn = current.includes(idx);
+  const turnOn = typeof on === "boolean" ? on : !wasOn;
+  if (turnOn === wasOn) return;
 
   if (state.mode === QUERY_MODES.MULTI) {
-    const next = current.includes(idx)
-      ? current.filter((n) => n !== idx)
-      : current.concat(idx).sort((a, b) => a - b);
+    const next = turnOn
+      ? current.concat(idx).sort((a, b) => a - b)
+      : current.filter((n) => n !== idx);
     setUserVote(state, userId, next);
   } else {
-    setUserVote(state, userId, current.includes(idx) ? [] : [idx]);
+    setUserVote(state, userId, turnOn ? [idx] : []);
   }
 
   state.saved = false;
@@ -306,7 +318,7 @@ export async function applyControl(control) {
   return inOrder(control.messageId, () => runControl(control));
 }
 
-async function runControl({ messageId, action, outcome = "", userId = "" }) {
+async function runControl({ messageId, action, outcome = "", userId = "", on }) {
   const message = game.messages?.get(messageId);
   if (!message) return;
   const state = getState(message);
@@ -317,9 +329,10 @@ async function runControl({ messageId, action, outcome = "", userId = "" }) {
     return;
   }
 
-  if (action === "reveal") state.revealed = !state.revealed;
+  if (action === "reveal") state.revealed = on ?? !state.revealed;
   if (action === "lock") {
-    state.locked = !state.locked;
+    if (on === state.locked) return;
+    state.locked = on ?? !state.locked;
     if (state.locked && setting("autoSaveOnLock", false) && !state.saved) {
       state.saved = true;
       await saveQueryToJournal(state);

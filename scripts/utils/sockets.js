@@ -1,5 +1,5 @@
 import { MQ } from "./constants.js";
-import { applyVote, applyControl, voteProblem } from "../chat/query.js";
+import { applyVote, applyControl, voteProblem, withIntent } from "../chat/query.js";
 
 function gmUser() {
   return game.users?.activeGM ?? game.users?.find?.((u) => u.active && u.isGM) ?? null;
@@ -27,7 +27,7 @@ export function registerSocketHandlers() {
 }
 
 export function emitOrRunGM(payload) {
-  const data = { ...payload, gmId: gmUser()?.id ?? "" };
+  const data = { ...withIntent(payload), gmId: gmUser()?.id ?? "" };
   if (game.user?.isGM) {
     if (payload.type === "vote") return applyVote(data);
     if (payload.type === "control") return applyControl(data);

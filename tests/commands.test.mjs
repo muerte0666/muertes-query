@@ -33,6 +33,20 @@ test('the same commands work through Foundry\'s chat hook', async () => {
   for (const t of ['!mq', '!mq prep', '/query T\na']) await run('chatMessage', null, t, {});
   await new Promise(r => setTimeout(r, 5)); assert.deepEqual(opened, ['home', 'library']); assert.equal(game.messages.length, 1);
 });
+test('a poll typed while the sidebar is collapsed keeps its lines', async () => {
+  // Foundry 14 keeps the chat box in #chat-notifications then, and the hook gets the HTML of its editor.
+  const chatRoot = s => s.includes('#chat-notifications') ? new El('div') : null;
+  const input = new El('div'); let taken = false;
+  Object.assign(input, { textContent: '/query Which?\na\nb', innerText: '/query Which?\na\nb', dispatchEvent() {}, closest: s => s.includes('textarea') ? input : chatRoot(s) });
+  delete input.value;
+  listeners.keydown({ key: 'Enter', target: input, preventDefault: () => { taken = true; }, stopImmediatePropagation() {} });
+  await new Promise(r => setTimeout(r, 5)); assert.equal(taken, true); assert.equal(game.messages.length, 1);
+});
+test('Foundry\'s chat hook also gets polls as HTML', async () => {
+  await run('chatMessage', null, '<p>/query Which door?<br>Left</p><p>Right</p>', {});
+  await new Promise(r => setTimeout(r, 5));
+  assert.equal(game.messages.length, 1); assert.match(JSON.stringify(game.messages), /"Left".*"Right"/s);
+});
 test('a posted !mq opens the window for its author only', async () => {
   for (const [content, name] of [['!mq', 'home'], ['<p>!mqlib</p>', 'library']]) {
     opened.length = 0; game.user = ann; assert.equal((await posted(content, gm)).deleted, 0); assert.deepEqual(opened, []);

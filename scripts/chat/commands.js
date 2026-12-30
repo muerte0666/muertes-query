@@ -33,6 +33,13 @@ function plainText(content) {
   return (div.textContent || div.innerText || "").trim();
 }
 
+// Foundry's chat hook gets the HTML of the editor. The lines of a poll are its answers, so they must survive.
+function typedText(message) {
+  const raw = String(message ?? "");
+  if (!raw.includes("<") || !/!mq|!query|\/query/i.test(raw)) return raw;
+  return plainText(raw.replace(/<br\s*\/?>|<\/p>\s*<p[^>]*>/gi, "\n"));
+}
+
 function isEnterSend(event) {
   return event.key === "Enter" && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey;
 }
@@ -62,7 +69,7 @@ function chatInputFromTarget(target) {
   const input = element.closest("textarea, input, [contenteditable='true'], .ProseMirror");
   if (!input) return null;
 
-  const chatRoot = input.closest("#chat-form, form.chat-form, #chat, [data-tab='chat'], [data-application-part='chat']");
+  const chatRoot = input.closest("#chat-form, form.chat-form, #chat, #chat-notifications, [data-tab='chat'], [data-application-part='chat']");
   return chatRoot ? input : null;
 }
 
@@ -125,7 +132,7 @@ export function registerQueryCommands() {
   registerChatInputInterceptor();
 
   Hooks.on("chatMessage", (_chatLog, message, _data) => {
-    if (handleCommand(message)) return false;
+    if (handleCommand(typedText(message))) return false;
   });
 
   Hooks.on("createChatMessage", async (message) => {

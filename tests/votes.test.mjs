@@ -64,6 +64,12 @@ test('the GM sees the overall results of repeated queries', async () => {
   const m = await poll(); await vote(m, ann, 0); await Q.applyControl({ messageId: m.id, action: 'rerun', userId: gm.id });
   const second = game.messages[1]; await vote(second, bob, 0); assert.match(Q.gmResultsHtml(Q.getState(second)), /2 Runs \/ 2 Responses/);
 });
+test('a result that changed after reopening is saved again on locking', async () => {
+  settings.autoSaveOnLock = true; const m = await poll(), lock = () => Q.applyControl({ messageId: m.id, action: 'lock', userId: gm.id });
+  await vote(m, ann, 0); await lock(); assert.equal(pages.length, 1);
+  await lock(); await lock(); assert.equal(pages.length, 1, 'nothing changed');
+  await lock(); await vote(m, bob, 1); await lock(); assert.equal(pages.length, 2);
+});
 test('a player\'s vote goes to the GM', () => { game.user = ann; S.emitOrRunGM({ type: 'vote', messageId: 'x', optionIndex: 0, userId: 'ann' }); assert.equal(emitted.length, 1); assert.equal(warnings.length, 0); });
 test('commands are read as documented', () => {
   assert.deepEqual(Q.parseQueryCommand('/query -multi Pick rewards\nGold\n\nContacts '), { title: 'Pick rewards', options: ['Gold', 'Contacts'], mode: 'multi' });

@@ -285,6 +285,7 @@ async function countVote({ messageId, userId, optionIndex }) {
     setUserVote(state, userId, current.includes(idx) ? [] : [idx]);
   }
 
+  state.saved = false;
   await updateMessageState(message, state);
 }
 

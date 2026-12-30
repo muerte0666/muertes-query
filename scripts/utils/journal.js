@@ -83,7 +83,7 @@ export function summarizeAggregate(states = []) {
   return { rows, totalRespondents, runCount: states.length };
 }
 
-export function buildJournalHtml(state, { outcome = "" } = {}) {
+export function buildJournalHtml(state, { outcome = state?.outcome ?? "" } = {}) {
   const summary = summarizeQuery(state);
   const rows = summary.rows.map((row) => `<tr>
     <td>${esc(row.option)}</td>
@@ -100,7 +100,7 @@ export function buildJournalHtml(state, { outcome = "" } = {}) {
     <b>Run:</b> ${esc(state.runIndex ?? 1)}<br>`
     : "";
   const outcomeHtml = outcome
-    ? `<h3>Outcome</h3><p>${esc(outcome)}</p>`
+    ? `<h3>Outcome</h3><p>${esc(outcome).replace(/\r?\n/g, "<br>")}</p>`
     : "";
 
   return `<div class="mq-journal-query">
@@ -171,7 +171,7 @@ export function buildAggregateJournalHtml(states = []) {
   </div>`;
 }
 
-export async function saveQueryToJournal(state, { outcome = "" } = {}) {
+export async function saveQueryToJournal(state, { outcome = state?.outcome ?? "" } = {}) {
   if (!game.user?.isGM) {
     ui.notifications.warn(`${MQ.ABBR}: Only the GM can save query results.`);
     return null;

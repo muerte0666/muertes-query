@@ -21,3 +21,8 @@ const outcome = async (m, value) => {
   const done = control(m, 'outcome'); await new Promise(r => setTimeout(r, 5));
   dialogs.at(-1).buttons.save.callback({ querySelector: () => ({ value }) }); await done;
 };
+test('a poll saved again after its outcome was noted still shows the outcome', async () => {
+  const m = await poll(); await outcome(m, 'We go right'); await vote(m, ann, 1); await control(m, 'save');
+  assert.equal(pages.length, 2); for (const p of pages) assert.match(p.text.content, /<h3>Outcome<\/h3><p>We go right/);
+});
+test('an outcome of several lines keeps its lines', async () => { const m = await poll(); await outcome(m, 'Right <b>\nthen down'); assert.match(pages[0].text.content, /Right &lt;b&gt;<br>then down/); });

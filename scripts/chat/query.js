@@ -235,7 +235,23 @@ async function updateMessageState(message, state, { notify = false } = {}) {
   return message;
 }
 
-export async function applyVote({ messageId, userId, optionIndex }) {
+const queues = new Map();
+
+// Votes and GM actions on one card run one after another, so none works with an outdated state.
+function inOrder(messageId, task) {
+  const run = (queues.get(messageId) ?? Promise.resolve()).then(task);
+  const settled = run.catch(() => {}).then(() => {
+    if (queues.get(messageId) === settled) queues.delete(messageId);
+  });
+  queues.set(messageId, settled);
+  return run;
+}
+
+export function applyVote(vote) {
+  return inOrder(vote.messageId, () => countVote(vote));
+}
+
+async function countVote({ messageId, userId, optionIndex }) {
   const message = game.messages?.get(messageId);
   if (!message) return;
   const state = getState(message);
@@ -265,7 +281,18 @@ export async function applyVote({ messageId, userId, optionIndex }) {
   await updateMessageState(message, state);
 }
 
-export async function applyControl({ messageId, action, outcome = "", userId = "" }) {
+export async function applyControl(control) {
+  // The outcome window stays open for a while. Voting goes on meanwhile, so ask before taking a turn.
+  if (control.action === "outcome" && !control.outcome && game.user?.isGM) {
+    const state = getState(game.messages?.get(control.messageId));
+    const outcome = state?.id ? await promptOutcome(state) : "";
+    if (!outcome) return;
+    control = { ...control, outcome };
+  }
+  return inOrder(control.messageId, () => runControl(control));
+}
+
+async function runControl({ messageId, action, outcome = "", userId = "" }) {
   const message = game.messages?.get(messageId);
   if (!message) return;
   const state = getState(message);
@@ -289,11 +316,10 @@ export async function applyControl({ messageId, action, outcome = "", userId = "
     await saveQueryToJournal(state);
   }
   if (action === "outcome") {
-    const text = outcome || await promptOutcome(state);
-    if (text) {
+    if (outcome) {
       state.saved = true;
-      state.outcome = text;
-      await saveQueryToJournal(state, { outcome: text });
+      state.outcome = outcome;
+      await saveQueryToJournal(state, { outcome });
     }
   }
   if (action === "rerun") {

@@ -19,6 +19,13 @@ test('votes that arrive together all count', async () => {
   const m = await poll(); await Promise.all([vote(m, ann, 0), vote(m, bob, 1), vote(m, gm, 1)]);
   assert.deepEqual([chosen(m, ann), chosen(m, bob), chosen(m, gm)], [[0], [1], [1]]);
 });
+test('the card counts votes that arrive together', async () => {
+  settings.defaultResultsVisibility = 'public'; const m = await poll(); await Promise.all([vote(m, ann, 1), vote(m, bob, 1)]); assert.match(m.content, /Right 2/);
+});
+test('a vote that crosses the lock does not unlock the query', async () => {
+  const m = await poll(); await Promise.all([Q.applyControl({ messageId: m.id, action: 'lock', userId: gm.id }), vote(m, ann, 0)]);
+  assert.equal(Q.getState(m).locked, true); assert.deepEqual(chosen(m, ann), []);
+});
 test('a vote that arrives while the GM locks is not undone, and the lock holds', async () => {
   const m = await poll(); await Promise.all([vote(m, ann, 0), Q.applyControl({ messageId: m.id, action: 'lock', userId: gm.id })]);
   assert.equal(Q.getState(m).locked, true); assert.deepEqual(chosen(m, ann), [0]);
@@ -29,6 +36,14 @@ test('a failed update does not block later votes', async () => {
   assert.deepEqual(chosen(m, bob), [1]);
 });
 test('no votes after locking', async () => { const m = await poll(); await Q.applyControl({ messageId: m.id, action: 'lock', userId: gm.id }); await vote(m, ann, 0); assert.deepEqual(votes(m), {}); });
+test('votes during the outcome window are kept', async () => {
+  const m = await poll(); const done = Q.applyControl({ messageId: m.id, action: 'outcome', userId: gm.id });
+  await new Promise(r => setTimeout(r, 5)); const v = vote(m, ann, 1); await new Promise(r => setTimeout(r, 10));
+  assert.deepEqual(chosen(m, ann), [1], 'voting must not wait for the window');
+  dialogs[0].buttons.save.callback({ querySelector: () => ({ value: 'We go right' }) }); await done; await v;
+  assert.deepEqual(chosen(m, ann), [1]); assert.equal(Q.getState(m).outcome, 'We go right');
+  assert.deepEqual(pages[0].flags[ID].state.votes.ann, [1]);
+});
 test('cancelling the outcome window saves nothing', async () => {
   const m = await poll(); const done = Q.applyControl({ messageId: m.id, action: 'outcome', userId: gm.id });
   await new Promise(r => setTimeout(r, 5)); dialogs[0].buttons.cancel.callback(); await done; assert.equal(pages.length, 0); assert.equal(Q.getState(m).saved, false);

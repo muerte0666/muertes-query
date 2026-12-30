@@ -130,11 +130,12 @@ export function registerQueryCommands() {
 
   Hooks.on("createChatMessage", async (message) => {
     try {
+      if ((message?.author?.id ?? message?.author) !== game.user?.id) return;
+      if (!/!mq/i.test(message.content ?? "")) return;
       const open = windowFor(plainText(message?.content));
       if (!open) return;
       open();
-      const authorId = message?.author?.id ?? message?.user?.id ?? message?.user;
-      if (authorId && authorId === game.user?.id) await message.delete();
+      await message.delete();
     } catch (_e) {}
   });
 }

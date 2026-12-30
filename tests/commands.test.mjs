@@ -33,3 +33,10 @@ test('the same commands work through Foundry\'s chat hook', async () => {
   for (const t of ['!mq', '!mq prep', '/query T\na']) await run('chatMessage', null, t, {});
   await new Promise(r => setTimeout(r, 5)); assert.deepEqual(opened, ['home', 'library']); assert.equal(game.messages.length, 1);
 });
+test('a posted !mq opens the window for its author only', async () => {
+  for (const [content, name] of [['!mq', 'home'], ['<p>!mqlib</p>', 'library']]) {
+    opened.length = 0; game.user = ann; assert.equal((await posted(content, gm)).deleted, 0); assert.deepEqual(opened, []);
+    game.user = gm; assert.equal((await posted(content, gm)).deleted, 1); assert.deepEqual(opened, [name]);
+  }
+});
+test('chat cards are not parsed again just to look for a command', async () => { await posted('<div>damage card</div>', gm); await posted('<p>!mq</p>', ann); assert.equal(parsedHtml, 0); });

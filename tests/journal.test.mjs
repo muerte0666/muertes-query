@@ -7,6 +7,13 @@ beforeEach(reset);
 const savedPage = async () => { const m = await poll(); await control(m, 'save'); return { documentName: 'JournalEntryPage', flags: pages[0].flags }; };
 const sheet = page => { const button = new El('[data-mq-journal-rerun]', { queryId: page.flags[ID].state.id }); return { button, root: new El('div', {}, [button]) }; };
 
+test('Run Again in the journal makes one new run, also after the page is drawn several times', async () => {
+  const page = await savedPage(), { button, root } = sheet(page), app = { document: page };
+  // Foundry calls the hooks of a sheet's parent classes too, and the journal redraws around a page that stays.
+  await run('renderJournalEntryPageSheet', app, root); await run('renderJournalEntrySheet', { document: { documentName: 'JournalEntry', pages: { contents: [page] } } }, root);
+  await run('renderJournalEntryPageSheet', app, root); await button.click();
+  assert.equal(game.messages.length, 2); assert.equal(Q.getState(game.messages[1]).runIndex, 2);
+});
 test('players do not get the Run Again button', async () => {
   const page = await savedPage(), { button, root } = sheet(page); game.user = ann; await run('renderJournalEntryPageSheet', { document: page }, root); assert.equal(button.removed, true);
 });

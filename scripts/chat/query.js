@@ -435,6 +435,9 @@ function ensureJournalRerunButton(app, root) {
   query.querySelector("h2")?.after(action);
 }
 
+// Foundry reports one page several times: for each class of its sheet, and again whenever the journal redraws around it.
+const rerunButtons = new WeakSet();
+
 function attachJournalRerunHandlers(app, html) {
   const root = rootOf(html);
   if (!root) return;
@@ -444,6 +447,8 @@ function attachJournalRerunHandlers(app, html) {
       el.remove();
       return;
     }
+    if (rerunButtons.has(el)) return;
+    rerunButtons.add(el);
 
     el.addEventListener("click", async (event) => {
       event.preventDefault();

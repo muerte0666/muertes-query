@@ -37,6 +37,29 @@ test('withdrawing an answer that was already changed keeps the new one', async (
   const m = await poll(); await vote(m, ann, 0); game.user = ann; S.emitOrRunGM({ type: 'vote', messageId: m.id, optionIndex: 0, userId: ann.id });
   await vote(m, ann, 1); await receive(gm, emitted[0], ann); assert.deepEqual(chosen(m, ann), [1]);
 });
+test('with two GMs online, votes, reveal and lock of the second one go to the first', async () => {
+  gm2.active = true; const m = await poll(); game.user = gm2;
+  await S.emitOrRunGM({ type: 'vote', messageId: m.id, optionIndex: 0, userId: gm2.id });
+  for (const action of ['reveal', 'lock']) await S.emitOrRunGM({ type: 'control', action, messageId: m.id, userId: gm2.id });
+  assert.equal(updates.length, 0, 'the second GM must not write'); assert.equal(emitted.length, 3);
+  for (const e of [...emitted]) await receive(gm, e, gm2);
+  const s = Q.getState(m); assert.deepEqual([s.votes, s.revealed, s.locked], [{ gm2: [0] }, true, true]);
+});
+test('only one of two GMs handles a vote, also if the player meant the other one', async () => {
+  gm2.active = true; const m = await poll(), message = { type: 'vote', messageId: m.id, optionIndex: 0, userId: ann.id, gmId: gm2.id };
+  await receive(gm2, message, ann); assert.equal(updates.length, 0); await receive(gm, message, ann); assert.equal(updates.length, 1);
+});
 test('if the first GM leaves, the second one counts', async () => {
   gm2.active = true; gm.active = false; const m = await poll(); await receive(gm2, { type: 'vote', messageId: m.id, optionIndex: 0, userId: ann.id, gmId: gm.id }, ann); assert.deepEqual(chosen(m, ann), [0]);
+});
+test('a second GM who saves writes only that, not votes, lock or card', async () => {
+  gm2.active = true; const m = await poll(); await vote(m, ann, 0); updates.length = 0; game.user = gm2;
+  await S.emitOrRunGM({ type: 'control', action: 'save', messageId: m.id, userId: gm2.id }); assert.equal(pages.length, 1);
+  assert.deepEqual(updates, [{ flags: { [ID]: { queryState: { saved: true } } } }]);
+});
+test('a vote writes only that player\'s vote', async () => {
+  const m = await poll(); await vote(m, ann, 0); await vote(m, bob, 1); assert.deepEqual(flags(), { votes: { bob: [1] }, saved: false });
+});
+test('a new run and overall results do not write to the old card', async () => {
+  const m = await poll(); for (const action of ['rerun', 'aggregate']) await Q.applyControl({ messageId: m.id, action, userId: gm.id }); assert.equal(updates.length, 0);
 });

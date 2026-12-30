@@ -17,7 +17,9 @@ const query=await load('scripts/chat/query.js');
 const {summarizeAggregate}=await load('scripts/utils/journal.js');
 const overall=()=>summarizeAggregate(query.getSeriesStates('s'));
 const state={id:'q',seriesId:'s',runIndex:1,title:'Test',options:['A','B'],mode:'single',votes:{},revealed:true,locked:false};
-const message={flags:{'muertes-query':{queryState:state}},update:async function(data){this.flags=data.flags}};
+// As in Foundry, an update leaves out nothing that it does not name.
+const merge=(target,source)=>{for(const [key,value] of Object.entries(source))target[key]=value&&typeof value==='object'&&!Array.isArray(value)?merge(target[key]??{},value):value;return target;};
+const message={flags:{'muertes-query':{queryState:state}},update:async function(data){merge(this.flags,data.flags)}};
 game.messages.set('m',message);game.messages.contents=[message];
 await query.applyVote({messageId:'m',userId:'p',optionIndex:0});
 assert.equal(overall().totalRespondents,1);

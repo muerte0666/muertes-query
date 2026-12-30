@@ -232,14 +232,11 @@ export async function createNextRunFromState(state) {
   });
 }
 
-async function updateMessageState(message, state, { notify = false } = {}) {
-  const content = await renderCardHtml(state);
-  await message.update({
-    content,
-    flags: { [MQ.ID]: { [MQ.FLAG_STATE]: state } },
-  });
-  if (notify) ui.notifications.info(`${MQ.ABBR}: Query updated.`);
-  return message;
+// Writes only what changed, so another GM's action at the same moment is not undone.
+async function updateMessageState(message, changes, cardState = null) {
+  const update = { flags: { [MQ.ID]: { [MQ.FLAG_STATE]: changes } } };
+  if (cardState) update.content = await renderCardHtml(cardState);
+  await message.update(update);
 }
 
 const queues = new Map();
@@ -304,7 +301,7 @@ async function countVote({ messageId, userId, optionIndex, on }) {
   }
 
   state.saved = false;
-  await updateMessageState(message, state);
+  await updateMessageState(message, { votes: { [userId]: state.votes[userId] }, saved: false }, state);
 }
 
 export async function applyControl(control) {
@@ -329,7 +326,10 @@ async function runControl({ messageId, action, outcome = "", userId = "", on }) 
     return;
   }
 
-  if (action === "reveal") state.revealed = on ?? !state.revealed;
+  if (action === "reveal") {
+    state.revealed = on ?? !state.revealed;
+    await updateMessageState(message, { revealed: state.revealed }, state);
+  }
   if (action === "lock") {
     if (on === state.locked) return;
     state.locked = on ?? !state.locked;
@@ -337,16 +337,19 @@ async function runControl({ messageId, action, outcome = "", userId = "", on }) 
       state.saved = true;
       await saveQueryToJournal(state);
     }
+    await updateMessageState(message, { locked: state.locked, saved: state.saved }, state);
   }
   if (action === "save") {
     state.saved = true;
     await saveQueryToJournal(state);
+    await updateMessageState(message, { saved: true });
   }
   if (action === "outcome") {
     if (outcome) {
       state.saved = true;
       state.outcome = outcome;
       await saveQueryToJournal(state, { outcome });
+      await updateMessageState(message, { saved: true, outcome });
     }
   }
   if (action === "rerun") {
@@ -355,7 +358,6 @@ async function runControl({ messageId, action, outcome = "", userId = "", on }) 
   if (action === "aggregate") {
     await saveAggregateToJournal(getSeriesStates(state.seriesId));
   }
-  await updateMessageState(message, state);
 }
 
 async function promptOutcome(state) {

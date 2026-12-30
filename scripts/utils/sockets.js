@@ -5,17 +5,18 @@ function gmUser() {
   return game.users?.activeGM ?? game.users?.find?.((u) => u.active && u.isGM) ?? null;
 }
 
-function shouldHandleAsGM(payload) {
+// One GM does all the counting. With two of them, votes would be lost or counted twice.
+function isCountingGM() {
   if (!game.user?.isGM) return false;
   const gm = gmUser();
-  return !gm || gm.id === game.user.id || payload?.gmId === game.user.id;
+  return !gm || gm.id === game.user.id;
 }
 
 export function registerSocketHandlers() {
   game.socket?.on(MQ.SOCKET, async (payload = {}, senderId = "") => {
     try {
       if (!payload?.type) return;
-      if (!shouldHandleAsGM(payload)) return;
+      if (!isCountingGM()) return;
       // Foundry names the sender. The user id inside the message could be anyone's.
       const request = { ...payload, userId: senderId };
       if (payload.type === "vote") await applyVote(request);
@@ -28,10 +29,10 @@ export function registerSocketHandlers() {
 
 export function emitOrRunGM(payload) {
   const data = { ...withIntent(payload), gmId: gmUser()?.id ?? "" };
-  if (game.user?.isGM) {
-    if (payload.type === "vote") return applyVote(data);
-    if (payload.type === "control") return applyControl(data);
-  }
+  if (payload.type === "vote" && isCountingGM()) return applyVote(data);
+  // Saving and new runs stay with the GM who clicked; what changes the card goes to the counting GM.
+  const changesCard = ["reveal", "lock"].includes(payload.action);
+  if (payload.type === "control" && game.user?.isGM && (isCountingGM() || !changesCard)) return applyControl(data);
   const problem = payload.type !== "vote" ? "" : data.gmId ? voteProblem(data) : "No GM is online to count your vote.";
   if (problem) {
     ui.notifications.warn(`${MQ.ABBR}: ${problem}`);

@@ -1,3 +1,21 @@
+## 14.1.0
+
+Thanks to Umek for reviewing Query and contributing fixes and test coverage.
+
+- Let players withdraw a vote. A withdrawn vote no longer keeps counting.
+- Count votes that arrive together correctly, and keep a locked query locked when a vote arrives at the same moment. Keep votes cast while the outcome window is open.
+- Keep hidden results and voter names out of the chat card that players receive. GMs still see them on the card.
+- Accept votes and GM controls only in the name of the user who sent them.
+- Count a double click once, on answers as well as on Reveal and Close.
+- Let one GM do the counting when several are online, so votes, locks, and reveals are not undone.
+- Tell the player when a vote does not count because no GM is online or the first response is final.
+- Auto-save again on lock when votes changed after a query was reopened.
+- Open Home and the prepared polls when `!mq`, `!mq library`, or `!mq prep` is typed in the chat box. A posted `!mq` opens a window only for its author.
+- Accept queries typed while the sidebar is collapsed.
+- Create one card per click with **Run Again** in the journal.
+- Keep the outcome and its line breaks on journal pages saved later.
+- Copy only the queries of the same series when drawing a card.
+
 ## 14.0.8
 
 - Fix Foundry v14 settings menu registration so Home/Commands launchers initialize and startup splash settings are registered.

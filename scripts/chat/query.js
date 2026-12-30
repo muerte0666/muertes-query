@@ -254,6 +254,15 @@ function inOrder(messageId, task) {
   return run;
 }
 
+// Checked on the voter's side, so the voter gets the message and not the GM.
+export function voteProblem({ messageId, userId }) {
+  const state = getState(game.messages?.get(messageId));
+  if (state.votes?.[userId]?.length && !game.users?.get(userId)?.isGM && !setting("playersCanChangeVotes", true)) {
+    return "This query does not allow changed votes.";
+  }
+  return "";
+}
+
 export function applyVote(vote) {
   return inOrder(vote.messageId, () => countVote(vote));
 }
@@ -271,10 +280,7 @@ async function countVote({ messageId, userId, optionIndex }) {
   const current = Array.isArray(state.votes?.[userId]) ? state.votes[userId].slice() : [];
   const voter = game.users?.get(userId);
   const canChange = voter?.isGM || setting("playersCanChangeVotes", true);
-  if (!canChange && current.length) {
-    ui.notifications.warn(`${MQ.ABBR}: This query does not allow changed votes.`);
-    return;
-  }
+  if (!canChange && current.length) return;
 
   if (state.mode === QUERY_MODES.MULTI) {
     const next = current.includes(idx)

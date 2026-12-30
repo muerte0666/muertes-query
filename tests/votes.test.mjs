@@ -70,7 +70,16 @@ test('a result that changed after reopening is saved again on locking', async ()
   await lock(); await lock(); assert.equal(pages.length, 1, 'nothing changed');
   await lock(); await vote(m, bob, 1); await lock(); assert.equal(pages.length, 2);
 });
+test('a player learns that no GM is there to count the vote', () => {
+  game.user = ann; gm.active = false; S.emitOrRunGM({ type: 'vote', messageId: 'x', optionIndex: 0, userId: 'ann' });
+  assert.equal(emitted.length, 0); assert.equal(warnings.length, 1);
+});
 test('a player\'s vote goes to the GM', () => { game.user = ann; S.emitOrRunGM({ type: 'vote', messageId: 'x', optionIndex: 0, userId: 'ann' }); assert.equal(emitted.length, 1); assert.equal(warnings.length, 0); });
+test('a final vote: the player is told, not the GM', async () => {
+  settings.playersCanChangeVotes = false; const m = await poll(); await vote(m, ann, 0); await vote(m, ann, 1);
+  assert.deepEqual(chosen(m, ann), [0]); assert.equal(warnings.length, 0, 'the GM must not be warned');
+  game.user = ann; S.emitOrRunGM({ type: 'vote', messageId: m.id, optionIndex: 1, userId: 'ann' }); assert.equal(warnings.length, 1); assert.equal(emitted.length, 0);
+});
 test('commands are read as documented', () => {
   assert.deepEqual(Q.parseQueryCommand('/query -multi Pick rewards\nGold\n\nContacts '), { title: 'Pick rewards', options: ['Gold', 'Contacts'], mode: 'multi' });
   assert.equal(Q.parseQueryCommand('/queryx a'), null); assert.equal(Q.parseQueryCommand('hello'), null);

@@ -1,5 +1,5 @@
 import { MQ } from "./constants.js";
-import { applyVote, applyControl } from "../chat/query.js";
+import { applyVote, applyControl, voteProblem } from "../chat/query.js";
 
 function gmUser() {
   return game.users?.activeGM ?? game.users?.find?.((u) => u.active && u.isGM) ?? null;
@@ -29,6 +29,11 @@ export function emitOrRunGM(payload) {
   if (game.user?.isGM) {
     if (payload.type === "vote") return applyVote(data);
     if (payload.type === "control") return applyControl(data);
+  }
+  const problem = payload.type !== "vote" ? "" : data.gmId ? voteProblem(data) : "No GM is online to count your vote.";
+  if (problem) {
+    ui.notifications.warn(`${MQ.ABBR}: ${problem}`);
+    return null;
   }
   game.socket?.emit(MQ.SOCKET, data);
   return null;

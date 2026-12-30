@@ -3,7 +3,7 @@ export const MQ = Object.freeze({
   NS: "muertesQuery",
   NAME: "Muerte's Query",
   ABBR: "MQ",
-  VERSION: "14.1.0",
+  VERSION: "14.1.1",
   FLAG_STATE: "queryState",
   SOCKET: "module.muertes-query",
 });

@@ -1,6 +1,6 @@
 # Muerte's Query
 
-**Current release 14.1.0** · [Module profile](https://www.muertesrpg.com/foundry/modules/muertes-query)
+**Current release 14.1.1** · [Module profile](https://www.muertesrpg.com/foundry/modules/muertes-query)
 
 Create interactive single-choice or multiple-choice chat polls, reuse prepared polls, control result visibility, and save results to a journal. Requires Foundry VTT v14.
 
@@ -12,7 +12,7 @@ In Foundry Setup, open **Add-on Modules → Install Module** and paste this publ
 https://raw.githubusercontent.com/muerte0666/muertes-query/main/manifest.json
 ```
 
-Enable the module under **Manage Modules**. Use Foundry's package update control for manifest installs. For a manual install, get the [release ZIP](https://github.com/muerte0666/muertes-query/releases/download/v14.1.0/muertes-query-14.1.0.zip).
+Enable the module under **Manage Modules**. Use Foundry's package update control for manifest installs. For a manual install, get the [release ZIP](https://github.com/muerte0666/muertes-query/releases/download/v14.1.1/muertes-query-14.1.1.zip).
 
 For a manual installation, extract the ZIP to `Data/modules`, confirm `Data/modules/muertes-query/module.json` exists, then restart Foundry and enable the module.
 

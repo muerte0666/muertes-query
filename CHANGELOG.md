@@ -1,3 +1,10 @@
+## 14.1.1
+
+Thanks to Umek for contributing the redesign.
+
+- Redesign the prepared poll dialogs for creating, editing, importing, deleting, and exporting. Explain each dialog in one sentence, place labels above full-width fields, and give every button an icon and a clear label.
+- Redesign the outcome dialog. Name the query, label the field, and say where the outcome is saved.
+
 ## 14.1.0
 
 Thanks to Umek for reviewing Query and contributing fixes and test coverage.

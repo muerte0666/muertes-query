@@ -93,3 +93,9 @@ test('mode flags, prefixes and line breaks of commands', () => {
   settings.defaultMode = 'multi'; assert.equal(Q.parseQueryCommand('/QUERY T\r\na').mode, 'multi');
   assert.deepEqual(Q.parseQueryCommand('!mq T -Radio x\r\na\r\nb'), { title: 'T x', options: ['a', 'b'], mode: 'single' }); assert.equal(Q.parseQueryCommand('/p T\na'), null);
 });
+test('drawing a card copies only the polls of its own series', async () => {
+  for (let i = 0; i < 20; i++) await poll(); const m = await poll(); await control(m, 'rerun');
+  const real = foundry.utils.deepClone; let copies = 0; foundry.utils.deepClone = v => { copies++; return real(v); };
+  try { await run('renderChatMessageHTML', m, card().root); } finally { foundry.utils.deepClone = real; }
+  assert.ok(copies <= 4, `${copies} copies`);
+});

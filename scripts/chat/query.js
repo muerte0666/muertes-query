@@ -123,9 +123,10 @@ function queryMessages() {
 }
 
 export function getSeriesStates(seriesId) {
+  if (!seriesId) return [];
   return queryMessages()
+    .filter((message) => message.flags[MQ.ID][MQ.FLAG_STATE].seriesId === seriesId)
     .map((message) => getState(message))
-    .filter((state) => state?.seriesId && state.seriesId === seriesId)
     .sort((a, b) => Number(a.runIndex ?? 1) - Number(b.runIndex ?? 1) || Number(a.createdAt ?? 0) - Number(b.createdAt ?? 0));
 }
 

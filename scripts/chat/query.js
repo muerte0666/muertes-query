@@ -363,26 +363,29 @@ async function runControl({ messageId, action, outcome = "", userId = "", on }) 
 
 async function promptOutcome(state) {
   return new Promise((resolve) => {
-    const content = `<form class="mq-outcome-form">
-      <p><b>${esc(state.title)}</b></p>
-      <textarea name="outcome" style="width:100%;height:110px;" placeholder="Final outcome or GM note"></textarea>
+    const content = `<form class="mq-outcome-form mq-popup-body">
+      <p class="mq-popup-sentence">What came of the poll <strong>${esc(state.title)}</strong>?</p>
+      <label class="mq-popup-field"><span>Outcome</span><textarea name="outcome" class="mq-popup-notes" placeholder="Final outcome or GM note"></textarea></label>
+      <p class="mq-popup-note">It is saved with the results in the poll's journal page.</p>
     </form>`;
     new Dialog({
-      title: `${MQ.NAME}: Save Outcome`,
+      title: "Poll outcome",
       content,
       buttons: {
         save: {
-          label: "Save Outcome",
+          label: "Save outcome",
+          icon: '<i class="fa-solid fa-floppy-disk"></i>',
           callback: (html) => resolve(html.find?.("[name='outcome']")?.val?.() ?? html.querySelector?.("[name='outcome']")?.value ?? ""),
         },
         cancel: {
           label: "Cancel",
+          icon: '<i class="fa-solid fa-xmark"></i>',
           callback: () => resolve(""),
         },
       },
       default: "save",
       close: () => resolve(""),
-    }).render(true);
+    }, { classes: ["dialog", "mq-popup", "mq-outcome-window"], width: 440 }).render(true);
   });
 }
 
